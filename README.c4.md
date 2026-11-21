@@ -128,7 +128,7 @@ interpreter's hot loop: about 15-17% of the wall for 1.5% of the instructions.
   its SHA-256, and takes `pak0.pak` out of it. It is never committed.
 - With `QUAKE_AS_ZIP=1`, as c4's site is built, the disks carry `quake106.zip` whole,
   its licence in it, and no `pak0.pak`, which c4's libjs makes from it when the game
-  opens it (`c4/pak0.pak.unpack`; `data/README.md` says why). `make test-quake-zip`
+  opens it (`c4/pak0-unpack.json`; `data/README.md` says why). `make test-quake-zip`
   builds the images so, checks them, and plays demo3 from them on the bare machine,
   under C4DOS (the games disk and the page's ladder disk) and inside C4IX, held to
   gcc's frames; then builds the images again without it. It is not in the suite.

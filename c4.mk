@@ -59,7 +59,7 @@ quake-host: $(QUAKE_HOST_SRCS) $(wildcard $(QUAKE)/*.h) libjs/guest/accel.h
 # in data/MIRRORS. Its licence is its own: it is not c4's to pass on.
 # With QUAKE_AS_ZIP=1, as the site is built, the disks carry the package
 # itself and no pak0.pak, which c4's libjs makes from it when the game opens
-# it (c4-images.sh, c4/pak0.pak.unpack, data/README.md): then quake-data is
+# it (c4-images.sh, c4/pak0-unpack.json, data/README.md): then quake-data is
 # the package alone.
 QUAKE_DATA := games/quake/data
 quake-data: $(if $(filter-out 0,$(QUAKE_AS_ZIP)),$(QUAKE_DATA)/quake106.zip,$(QUAKE_DATA)/pak0.pak)
