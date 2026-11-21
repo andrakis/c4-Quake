@@ -57,8 +57,12 @@ quake-host: $(QUAKE_HOST_SRCS) $(wildcard $(QUAKE)/*.h) libjs/guest/accel.h
 # LH5 archive; its one member's place is fixed by that SHA). games/fetch.sh takes
 # the package from $QUAKE_ZIP when that names a copy, or else from the mirrors
 # in data/MIRRORS. Its licence is its own: it is not c4's to pass on.
+# With QUAKE_AS_ZIP=1, as the site is built, the disks carry the package
+# itself and no pak0.pak, which c4's libjs makes from it when the game opens
+# it (c4-images.sh, c4/pak0.pak.unpack, data/README.md): then quake-data is
+# the package alone.
 QUAKE_DATA := games/quake/data
-quake-data: $(QUAKE_DATA)/pak0.pak
+quake-data: $(if $(filter-out 0,$(QUAKE_AS_ZIP)),$(QUAKE_DATA)/quake106.zip,$(QUAKE_DATA)/pak0.pak)
 $(QUAKE_DATA)/quake106.zip:
 	@sh games/fetch.sh $@ ec6c9d34b1ae0252ac0066045b6611a7919c2a0d78a3a66d9387a8f597553239 QUAKE_ZIP $$(cat $(QUAKE_DATA)/MIRRORS 2>/dev/null)
 $(QUAKE_DATA)/pak0.pak: $(QUAKE_DATA)/quake106.zip games/quake/tools/unlh5.c
@@ -83,7 +87,7 @@ QUAKE_RUN := -nosound -nocdaudio -sum +timedemo demo3
 	$(QUAKE_CC) $< $@ > /dev/null
 .quake/test/acceltest.c4r: .quake/test/acceltest.c4o libc-bare-objs
 	./c4rlink32 $< .libc-bare/libc-*.c4o -o $@ > /dev/null
-test-quake: quake-data quake-host c4bb-images test-libc-bare .quake/test/acceltest.c4r
+test-quake: quake-data $(QUAKE_DATA)/pak0.pak quake-host c4bb-images test-libc-bare .quake/test/acceltest.c4r
 	@rm -rf .quake_t && mkdir -p .quake_t/id1
 	@timeout 600 node libjs/cli.js -m 64 .quake/test/acceltest.c4r > .quake_t/accel.txt 2>&1; cat .quake_t/accel.txt
 	@grep -q "^accel: Quake's, [0-9]* cases, each as its loop has it" .quake_t/accel.txt \
@@ -107,6 +111,18 @@ test-quake: quake-data quake-host c4bb-images test-libc-bare .quake/test/accelte
 	   || { echo "test-quake: under C4IX, with no FPU, it did not say why"; exit 1; }
 	@echo "test-quake: OK"
 PHONY += test-quake
+
+# test-quake-zip: Quake from the disks as the site has them (QUAKE_AS_ZIP=1):
+# id's package, whole, on every disk Quake reads from, and no pak0.pak, which
+# libjs makes from the package when the game opens it (c4's libjs/unpack.js).
+# demo3's timedemo, on the bare machine, under C4DOS, inside C4IX and under
+# the page's ladder disk's C4DOS, must show test-quake's frames, gcc's from
+# pak0.pak itself (c4/test-quake-zip.sh). It builds the images with
+# QUAKE_AS_ZIP=1 and then again without, so it is not in the suite, whose
+# tests share the images while they run.
+test-quake-zip: $(QUAKE_DATA)/quake106.zip $(QUAKE_DATA)/pak0.pak quake-host test-libc-bare
+	@sh games/quake/c4/test-quake-zip.sh
+PHONY += test-quake-zip
 
 GAME_OBJS  += quake-objs
 GAME_TESTS += test-quake
