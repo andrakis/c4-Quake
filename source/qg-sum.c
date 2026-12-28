@@ -5,7 +5,9 @@
 #include "quakegeneric.h"
 #include <unistd.h>
 #include <sys/stat.h>
+#ifdef __c4_word__       // c4lc and c4fc: C4IX's libc; not the gcc host build
 #include <c4games.h>     // c4_gamedir: a user's saves in ~/.local/share/games (plan-nonroot NR9)
+#endif
 
 // c4's disks are flat: id1/pak0.pak is pak0.pak beside the game. That name first:
 // on C4IX it is a file of the filesystem, which can seek, while the disk also
@@ -184,7 +186,11 @@ int main(int argc, char **argv)
 	// machine and under C4DOS there is only the one directory, and the chdir fails.
 	// (anyone but root: ~/.local/share/games/quake, id1 made there with its
 	// pak files linked: c4_gamedir, plan-nonroot NR9)
+#ifdef __c4_word__
 	chdir (c4_gamedir ("quake"));
+#else
+	chdir ("/usr/games/quake");
+#endif
 	QG_Create (argc, argv);
 	if (timing)
 	{
